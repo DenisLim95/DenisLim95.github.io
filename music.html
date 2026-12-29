@@ -213,64 +213,43 @@
             max-width: 70px;
         }
 
-        /* Center text */
-        .center-text {
+        /* Center player */
+        .center-player {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             text-align: center;
-            pointer-events: none;
-        }
-
-        .center-text h1 {
-            font-size: 24px;
-            font-weight: 400;
-            letter-spacing: 2px;
-            opacity: 0.6;
-        }
-
-        /* Player modal */
-        .player-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 200;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(5px);
-        }
-
-        .player-overlay.active {
-            display: flex;
+            width: 220px;
         }
 
         .player {
-            background: rgba(20, 20, 20, 0.95);
+            background: rgba(10, 10, 10, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 16px;
-            padding: 40px;
-            max-width: 400px;
-            width: 90%;
+            padding: 20px;
             text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .player.hidden {
+            opacity: 0;
+            pointer-events: none;
         }
 
         .player-title {
-            font-size: 20px;
-            margin-bottom: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
             font-weight: 500;
+            opacity: 0.9;
         }
 
         .visualizer-container {
             width: 100%;
-            height: 100px;
-            margin-bottom: 20px;
+            height: 60px;
+            margin-bottom: 15px;
             background: rgba(255, 255, 255, 0.05);
-            border-radius: 8px;
+            border-radius: 6px;
             overflow: hidden;
         }
 
@@ -301,16 +280,16 @@
         .player-time {
             display: flex;
             justify-content: space-between;
-            font-size: 12px;
+            font-size: 10px;
             opacity: 0.6;
-            margin-bottom: 25px;
+            margin-bottom: 15px;
         }
 
         .player-controls {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 30px;
+            gap: 20px;
         }
 
         .player-btn {
@@ -318,9 +297,9 @@
             border: none;
             color: #fff;
             cursor: pointer;
-            padding: 10px;
+            padding: 5px;
             transition: opacity 0.3s, transform 0.2s;
-            font-size: 20px;
+            font-size: 14px;
         }
 
         .player-btn:hover {
@@ -328,14 +307,14 @@
         }
 
         .player-btn.play-pause {
-            width: 60px;
-            height: 60px;
+            width: 44px;
+            height: 44px;
             border: 2px solid #fff;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 24px;
+            font-size: 16px;
         }
 
         .player-btn.play-pause:hover {
@@ -343,22 +322,7 @@
             transform: scale(1.05);
         }
 
-        .close-player {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: none;
-            border: none;
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 30px;
-            cursor: pointer;
-            transition: color 0.3s;
-        }
-
-        .close-player:hover {
-            color: #fff;
-        }
-
+        
         /* Empty state */
         .empty-state {
             text-align: center;
@@ -410,29 +374,28 @@
 
     <div class="music-container">
         <div class="circle-layout" id="circleLayout">
-                        <!-- Songs will be positioned here by JS -->
-        </div>
-    </div>
+            <!-- Songs will be positioned here by JS -->
 
-    <!-- Player overlay -->
-    <div class="player-overlay" id="playerOverlay">
-        <button class="close-player" onclick="closePlayer()">&times;</button>
-        <div class="player">
-            <div class="player-title" id="playerTitle">Track Name</div>
-            <div class="visualizer-container">
-                <canvas id="visualizer"></canvas>
-            </div>
-            <div class="player-progress" onclick="seek(event)">
-                <div class="player-progress-bar" id="progressBar"></div>
-            </div>
-            <div class="player-time">
-                <span id="currentTime">0:00</span>
-                <span id="duration">0:00</span>
-            </div>
-            <div class="player-controls">
-                <button class="player-btn" onclick="prevTrack()">&#9664;&#9664;</button>
-                <button class="player-btn play-pause" id="playPauseBtn" onclick="togglePlay()">&#9654;</button>
-                <button class="player-btn" onclick="nextTrack()">&#9654;&#9654;</button>
+            <!-- Center player -->
+            <div class="center-player">
+                <div class="player hidden" id="player">
+                    <div class="player-title" id="playerTitle">Select a track</div>
+                    <div class="visualizer-container">
+                        <canvas id="visualizer"></canvas>
+                    </div>
+                    <div class="player-progress" onclick="seek(event)">
+                        <div class="player-progress-bar" id="progressBar"></div>
+                    </div>
+                    <div class="player-time">
+                        <span id="currentTime">0:00</span>
+                        <span id="duration">0:00</span>
+                    </div>
+                    <div class="player-controls">
+                        <button class="player-btn" onclick="prevTrack()">&#9664;&#9664;</button>
+                        <button class="player-btn play-pause" id="playPauseBtn" onclick="togglePlay()">&#9654;</button>
+                        <button class="player-btn" onclick="nextTrack()">&#9654;&#9654;</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -453,7 +416,7 @@
         ];
 
         const circleLayout = document.getElementById('circleLayout');
-        const playerOverlay = document.getElementById('playerOverlay');
+        const player = document.getElementById('player');
         const audioPlayer = document.getElementById('audioPlayer');
         const playerTitle = document.getElementById('playerTitle');
         const playPauseBtn = document.getElementById('playPauseBtn');
@@ -545,17 +508,9 @@
         function openPlayer(index) {
             currentSongIndex = index;
             loadSong(index);
-            playerOverlay.classList.add('active');
+            player.classList.remove('hidden');
             drawVisualizer();
             togglePlay();
-        }
-
-        function closePlayer() {
-            playerOverlay.classList.remove('active');
-            audioPlayer.pause();
-            isPlaying = false;
-            updatePlayPauseBtn();
-            document.querySelectorAll('.song-item').forEach(el => el.classList.remove('active'));
         }
 
         function loadSong(index) {
