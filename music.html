@@ -488,11 +488,26 @@
         }
 
         function openPlayer(index) {
+            // Stop current playback and reset
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            isPlaying = false;
+            progressBar.style.width = '0%';
+            currentTimeEl.textContent = '0:00';
+
             currentSongIndex = index;
             loadSong(index);
             player.classList.remove('hidden');
             drawVisualizer();
-            togglePlay();
+
+            // Start playing the new song
+            initVisualizer();
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            audioPlayer.play();
+            isPlaying = true;
+            updatePlayPauseBtn();
         }
 
         function loadSong(index) {
