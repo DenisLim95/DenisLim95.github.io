@@ -242,29 +242,96 @@
             font-size: 14px;
         }
 
-        /* Responsive */
+        /* Responsive - tablet */
+        @media (max-width: 800px) {
+            .music-container {
+                padding-top: 100px;
+            }
+        }
+
+        /* Responsive - mobile */
         @media (max-width: 600px) {
+            .music-container {
+                padding: 80px 10px 20px;
+            }
+
             .circle-layout {
-                width: 320px;
-                height: 320px;
+                width: 300px;
+                height: 300px;
             }
 
             .song-item {
-                width: 60px;
-                height: 60px;
+                width: 55px;
+                height: 55px;
             }
 
             .song-item .icon {
-                font-size: 18px;
+                width: 24px;
+                height: 24px;
             }
 
             .song-item .title {
-                font-size: 8px;
+                font-size: 7px;
                 max-width: 50px;
             }
 
-            .center-text h1 {
-                font-size: 18px;
+            .center-player {
+                width: 180px;
+            }
+
+            .player {
+                padding: 15px;
+            }
+
+            .player-title {
+                font-size: 12px;
+                margin-bottom: 10px;
+            }
+
+            .visualizer-container {
+                height: 45px;
+                margin-bottom: 10px;
+            }
+
+            .player-time {
+                font-size: 9px;
+                margin-bottom: 10px;
+            }
+
+            .player-controls {
+                gap: 15px;
+            }
+
+            .player-btn {
+                font-size: 12px;
+            }
+
+            .player-btn.play-pause {
+                width: 38px;
+                height: 38px;
+                font-size: 14px;
+            }
+        }
+
+        /* Very small screens */
+        @media (max-width: 380px) {
+            .circle-layout {
+                width: 260px;
+                height: 260px;
+            }
+
+            .song-item {
+                width: 48px;
+                height: 48px;
+            }
+
+            .song-item .icon {
+                width: 20px;
+                height: 20px;
+            }
+
+            .center-player {
+                width: 150px;
             }
         }
     </style>
