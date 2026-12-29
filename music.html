@@ -196,8 +196,10 @@
         }
 
         .song-item .icon {
-            font-size: 24px;
+            width: 32px;
+            height: 32px;
             margin-bottom: 4px;
+            object-fit: contain;
         }
 
         .song-item .title {
@@ -440,7 +442,14 @@
     <script>
         // Song data - add your songs here
         const songs = [
-            { title: "flores de eden", file: "music/you.mp3" },
+            { title: "soul prelude", file: "music/soul-prelude.mp3" },
+            { title: "flores de eden", file: "music/flores-de-eden.mp3" },
+            { title: "now solve it recursively", file: "music/now-solve-it-recursively.mp3" },
+            { title: "sunday ballad", file: "music/sunday-ballad.wav" },
+            { title: "ponds", file: "music/ponds.wav" },
+            { title: "unfolds", file: "music/unfolds.wav" },
+            { title: "drumbreak", file: "music/drumbreak.wav" },
+            { title: "hyori", file: "music/hyori.wav" },
         ];
 
         const circleLayout = document.getElementById('circleLayout');
@@ -525,7 +534,7 @@
                 songEl.style.left = x + 'px';
                 songEl.style.top = y + 'px';
                 songEl.innerHTML = `
-                    <span class="icon">&#9835;</span>
+                    <img class="icon" src="images/note-icon.jpeg" alt="music note">
                     <span class="title">${song.title}</span>
                 `;
                 songEl.onclick = () => openPlayer(index);
