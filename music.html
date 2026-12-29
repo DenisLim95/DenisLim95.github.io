@@ -265,16 +265,17 @@
 
         .visualizer-container {
             width: 100%;
-            height: 80px;
+            height: 100px;
             margin-bottom: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-end;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
         }
 
         #visualizer {
             width: 100%;
             height: 100%;
+            display: block;
         }
 
         .player-progress {
@@ -434,7 +435,7 @@
         </div>
     </div>
 
-    <audio id="audioPlayer"></audio>
+    <audio id="audioPlayer" crossorigin="anonymous"></audio>
 
     <script>
         // Song data - add your songs here
@@ -474,31 +475,31 @@
         }
 
         function drawVisualizer() {
-            if (!isPlaying || !analyser) {
-                canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
-                return;
-            }
-
             requestAnimationFrame(drawVisualizer);
+
+            if (!analyser || !dataArray) return;
 
             analyser.getByteFrequencyData(dataArray);
 
-            canvas.width = canvas.offsetWidth;
-            canvas.height = canvas.offsetHeight;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            canvasCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
 
-            canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+            canvasCtx.clearRect(0, 0, rect.width, rect.height);
 
-            const barCount = dataArray.length;
-            const barWidth = canvas.width / barCount - 2;
-            const barSpacing = 2;
+            const barCount = 32;
+            const gap = 4;
+            const barWidth = (rect.width - (barCount - 1) * gap) / barCount;
 
             for (let i = 0; i < barCount; i++) {
-                const barHeight = (dataArray[i] / 255) * canvas.height;
-                const x = i * (barWidth + barSpacing);
-                const y = canvas.height - barHeight;
+                const dataIndex = Math.floor(i * dataArray.length / barCount);
+                const value = dataArray[dataIndex];
+                const barHeight = (value / 255) * rect.height * 0.9;
+                const x = i * (barWidth + gap);
+                const y = rect.height - barHeight;
 
-                // Gradient from white to slightly transparent
-                const alpha = 0.4 + (dataArray[i] / 255) * 0.6;
+                const alpha = 0.3 + (value / 255) * 0.7;
                 canvasCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
                 canvasCtx.fillRect(x, y, barWidth, barHeight);
             }
@@ -536,6 +537,7 @@
             currentSongIndex = index;
             loadSong(index);
             playerOverlay.classList.add('active');
+            drawVisualizer();
             togglePlay();
         }
 
