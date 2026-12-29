@@ -15,6 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
     <style>
         * {
             margin: 0;
@@ -60,34 +61,9 @@
             opacity: 0.4;
         }
 
-        /* Navigation */
+        /* Ensure nav is above background */
         nav {
-            position: fixed;
-            left: 30px;
-            top: 40px;
             z-index: 100;
-        }
-
-        .nav-links {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 8px;
-        }
-
-        .nav-links a {
-            color: #4b4945;
-            font-size: 15px;
-            text-decoration: none;
-        }
-
-        .nav-links a:hover,
-        .nav-links a.active {
-            color: #6b2c20;
-        }
-
-        .nav-sep {
-            display: none;
         }
 
         /* Main container */
