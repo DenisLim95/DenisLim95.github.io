@@ -20,6 +20,7 @@ body {
     max-width: 800px;
     margin: 0 auto;
     padding: 40px 20px;
+    padding-left: 120px;
 }
 
 /* Links */
@@ -34,13 +35,15 @@ a:hover {
 
 /* Navigation */
 nav {
-    margin-bottom: 40px;
-    text-align: center;
+    position: fixed;
+    left: 30px;
+    top: 40px;
 }
 
 .nav-links {
-    display: inline-flex;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
 }
 
@@ -49,14 +52,13 @@ nav {
     font-size: 15px;
 }
 
+.nav-sep {
+    display: none;
+}
+
 .nav-links a:hover,
 .nav-links a.active {
     color: #6b2c20;
-}
-
-.nav-sep {
-    color: #7a7770;
-    font-size: 14px;
 }
 
 .theme-toggle {
@@ -234,6 +236,29 @@ footer {
 }
 
 /* Responsive */
+@media (max-width: 800px) {
+    .wrapper {
+        padding-left: 20px;
+    }
+
+    nav {
+        position: static;
+        margin-bottom: 30px;
+    }
+
+    .nav-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-sep {
+        display: inline;
+        color: #7a7770;
+        font-size: 14px;
+    }
+}
+
 @media (max-width: 600px) {
     .hero {
         flex-direction: column;
