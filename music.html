@@ -171,28 +171,20 @@
             position: absolute;
             width: 80px;
             height: 80px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
             cursor: pointer;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
         }
 
         .song-item:hover {
-            background: rgba(255, 255, 255, 0.2);
             transform: scale(1.1);
-            border-color: rgba(255, 255, 255, 0.5);
         }
 
         .song-item.active {
-            background: rgba(255, 255, 255, 0.3);
-            border-color: #fff;
-            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            transform: scale(1.15);
         }
 
         .song-item .icon {
