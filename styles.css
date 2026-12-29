@@ -156,6 +156,11 @@ h2 {
     font-size: 14px;
 }
 
+.pub-meta {
+    color: #7a7770;
+    font-size: 14px;
+}
+
 .news-toggle {
     background: none;
     border: none;
@@ -292,6 +297,10 @@ html[data-theme="dark"] .edu-date {
 
 html[data-theme="dark"] .news-list li {
     border-bottom-color: #4b4945;
+}
+
+html[data-theme="dark"] .pub-meta {
+    color: #bbb;
 }
 
 html[data-theme="dark"] .news-toggle {
