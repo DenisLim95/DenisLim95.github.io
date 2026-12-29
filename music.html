@@ -24,10 +24,98 @@
 
         body {
             font-family: "Newsreader", Georgia, serif;
-            background: #000;
+            background: #0a0a0a;
             color: #fff;
             min-height: 100vh;
             overflow-x: hidden;
+        }
+
+        /* Abstract background */
+        .abstract-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .abstract-bg::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 5%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(80, 60, 120, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float1 20s ease-in-out infinite;
+        }
+
+        .abstract-bg::after {
+            content: '';
+            position: absolute;
+            bottom: 20%;
+            right: 10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(120, 80, 60, 0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float2 25s ease-in-out infinite;
+        }
+
+        .shape1 {
+            position: absolute;
+            top: 60%;
+            left: 15%;
+            width: 200px;
+            height: 200px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            animation: float3 18s ease-in-out infinite;
+        }
+
+        .shape2 {
+            position: absolute;
+            top: 25%;
+            right: 20%;
+            width: 150px;
+            height: 150px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transform: rotate(45deg);
+            animation: float4 22s ease-in-out infinite;
+        }
+
+        .shape3 {
+            position: absolute;
+            bottom: 30%;
+            left: 40%;
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 50%;
+            animation: float1 15s ease-in-out infinite reverse;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -40px); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-40px, 30px); }
+        }
+
+        @keyframes float3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20px, -20px) scale(1.05); }
+        }
+
+        @keyframes float4 {
+            0%, 100% { transform: rotate(45deg) translate(0, 0); }
+            50% { transform: rotate(45deg) translate(-20px, 20px); }
         }
 
         /* Video background */
@@ -306,10 +394,12 @@
     </style>
 </head>
 <body>
-    <!-- Video background (replace src when ready) -->
-    <!-- <video class="video-bg" autoplay muted loop playsinline>
-        <source src="videos/music-bg.mp4" type="video/mp4">
-    </video> -->
+    <!-- Abstract background -->
+    <div class="abstract-bg">
+        <div class="shape1"></div>
+        <div class="shape2"></div>
+        <div class="shape3"></div>
+    </div>
 
     <nav class="nav-back">
         <a href="index.html">&larr; back</a>
