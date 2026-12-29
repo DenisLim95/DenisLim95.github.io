@@ -303,10 +303,7 @@
 
     <div class="music-container">
         <div class="circle-layout" id="circleLayout">
-            <div class="center-text">
-                <h1>BEATS</h1>
-            </div>
-            <!-- Songs will be positioned here by JS -->
+                        <!-- Songs will be positioned here by JS -->
         </div>
     </div>
 
@@ -355,14 +352,6 @@
         // Position songs in a circle
         function positionSongs() {
             if (songs.length === 0) {
-                circleLayout.innerHTML = `
-                    <div class="center-text">
-                        <h1>BEATS</h1>
-                    </div>
-                    <div class="empty-state" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, 50%);">
-                        <p>No tracks yet</p>
-                    </div>
-                `;
                 return;
             }
 
