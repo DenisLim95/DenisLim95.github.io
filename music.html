@@ -30,8 +30,8 @@
             overflow-x: hidden;
         }
 
-        /* Abstract background */
-        .abstract-bg {
+        /* Flowing fractal background */
+        .trippy-bg {
             position: fixed;
             top: 0;
             left: 0;
@@ -39,83 +39,13 @@
             height: 100%;
             z-index: -1;
             overflow: hidden;
+            background: #0a0a0a;
         }
 
-        .abstract-bg::before {
-            content: '';
-            position: absolute;
-            top: 10%;
-            left: 5%;
-            width: 300px;
-            height: 300px;
-            background: radial-gradient(circle, rgba(80, 60, 120, 0.15) 0%, transparent 70%);
-            border-radius: 50%;
-            animation: float1 20s ease-in-out infinite;
-        }
-
-        .abstract-bg::after {
-            content: '';
-            position: absolute;
-            bottom: 20%;
-            right: 10%;
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(120, 80, 60, 0.12) 0%, transparent 70%);
-            border-radius: 50%;
-            animation: float2 25s ease-in-out infinite;
-        }
-
-        .shape1 {
-            position: absolute;
-            top: 60%;
-            left: 15%;
-            width: 200px;
-            height: 200px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 50%;
-            animation: float3 18s ease-in-out infinite;
-        }
-
-        .shape2 {
-            position: absolute;
-            top: 25%;
-            right: 20%;
-            width: 150px;
-            height: 150px;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            transform: rotate(45deg);
-            animation: float4 22s ease-in-out infinite;
-        }
-
-        .shape3 {
-            position: absolute;
-            bottom: 30%;
-            left: 40%;
-            width: 80px;
-            height: 80px;
-            background: rgba(255, 255, 255, 0.02);
-            border-radius: 50%;
-            animation: float1 15s ease-in-out infinite reverse;
-        }
-
-        @keyframes float1 {
-            0%, 100% { transform: translate(0, 0); }
-            50% { transform: translate(30px, -40px); }
-        }
-
-        @keyframes float2 {
-            0%, 100% { transform: translate(0, 0); }
-            50% { transform: translate(-40px, 30px); }
-        }
-
-        @keyframes float3 {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(20px, -20px) scale(1.05); }
-        }
-
-        @keyframes float4 {
-            0%, 100% { transform: rotate(45deg) translate(0, 0); }
-            50% { transform: rotate(45deg) translate(-20px, 20px); }
+        .trippy-bg canvas {
+            width: 100%;
+            height: 100%;
+            opacity: 0.4;
         }
 
         /* Video background */
@@ -353,11 +283,9 @@
     </style>
 </head>
 <body>
-    <!-- Abstract background -->
-    <div class="abstract-bg">
-        <div class="shape1"></div>
-        <div class="shape2"></div>
-        <div class="shape3"></div>
+    <!-- Flowing fractal background -->
+    <div class="trippy-bg">
+        <canvas id="fractalCanvas"></canvas>
     </div>
 
     <nav class="nav-back">
@@ -575,14 +503,66 @@
             nextTrack();
         });
 
-        // Close on escape
+        // Space to toggle play
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closePlayer();
-            if (e.key === ' ' && playerOverlay.classList.contains('active')) {
+            if (e.key === ' ' && !player.classList.contains('hidden')) {
                 e.preventDefault();
                 togglePlay();
             }
         });
+
+        // Fractal background animation
+        const fractalCanvas = document.getElementById('fractalCanvas');
+        const fctx = fractalCanvas.getContext('2d');
+        let time = 0;
+
+        function resizeFractalCanvas() {
+            fractalCanvas.width = window.innerWidth;
+            fractalCanvas.height = window.innerHeight;
+        }
+        resizeFractalCanvas();
+        window.addEventListener('resize', resizeFractalCanvas);
+
+        function drawFractal() {
+            time += 0.003;
+            const w = fractalCanvas.width;
+            const h = fractalCanvas.height;
+
+            fctx.fillStyle = 'rgba(10, 10, 10, 0.03)';
+            fctx.fillRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxRadius = Math.min(w, h) * 0.6;
+
+            for (let i = 0; i < 5; i++) {
+                const layerTime = time + i * 0.5;
+                const hue = (time * 20 + i * 40) % 360;
+
+                fctx.beginPath();
+                for (let angle = 0; angle < Math.PI * 2; angle += 0.02) {
+                    const noise = Math.sin(angle * 3 + layerTime) * 0.3 +
+                                  Math.sin(angle * 5 - layerTime * 1.3) * 0.2 +
+                                  Math.sin(angle * 7 + layerTime * 0.7) * 0.15;
+                    const r = maxRadius * (0.3 + i * 0.12) * (1 + noise * 0.4);
+                    const x = cx + Math.cos(angle + layerTime * (0.1 + i * 0.05)) * r;
+                    const y = cy + Math.sin(angle + layerTime * (0.1 + i * 0.05)) * r;
+
+                    if (angle === 0) {
+                        fctx.moveTo(x, y);
+                    } else {
+                        fctx.lineTo(x, y);
+                    }
+                }
+                fctx.closePath();
+                fctx.strokeStyle = `hsla(${hue}, 50%, 50%, 0.15)`;
+                fctx.lineWidth = 1;
+                fctx.stroke();
+            }
+
+            requestAnimationFrame(drawFractal);
+        }
+        drawFractal();
 
         // Initialize
         positionSongs();
