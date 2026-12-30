@@ -145,14 +145,11 @@
         }
 
         .song-item .title {
-            font-size: 10px;
+            font-size: 9px;
             text-align: center;
-            padding: 0 5px;
+            padding: 0 2px;
             opacity: 0.8;
-            overflow: hidden;
-            text-overflow: ellipsis;
             white-space: nowrap;
-            max-width: 70px;
             transition: color 1s ease;
         }
 
@@ -181,13 +178,27 @@
         }
 
         .player {
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(245, 245, 245, 0.9) 100%);
+            border: 1px solid rgba(0, 0, 0, 0.08);
             border-radius: 16px;
             padding: 20px;
             text-align: center;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(15px);
             color: #333;
+            box-shadow:
+                0 4px 20px rgba(0, 0, 0, 0.08),
+                0 1px 3px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        body.playing-mode .player {
+            background: linear-gradient(180deg, rgba(20, 30, 50, 0.9) 0%, rgba(15, 25, 45, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            box-shadow:
+                0 4px 30px rgba(0, 0, 0, 0.3),
+                0 1px 3px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
 
         .player.hidden {
@@ -197,18 +208,31 @@
 
         .player-title {
             font-size: 14px;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             font-weight: 500;
             opacity: 0.9;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        body.playing-mode .player-title {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
         }
 
         .visualizer-container {
             width: 100%;
             height: 60px;
             margin-bottom: 15px;
-            background: rgba(0, 0, 0, 0.05);
-            border-radius: 6px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.03) 0%, rgba(0, 0, 0, 0.06) 100%);
+            border-radius: 8px;
             overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        body.playing-mode .visualizer-container {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.3) 100%);
+            border-color: rgba(255, 255, 255, 0.05);
         }
 
         #visualizer {
@@ -219,28 +243,45 @@
 
         .player-progress {
             width: 100%;
-            height: 4px;
-            background: rgba(0, 0, 0, 0.1);
-            border-radius: 2px;
-            margin-bottom: 15px;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 3px;
+            margin-bottom: 8px;
             cursor: pointer;
             position: relative;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        body.playing-mode .player-progress {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
         }
 
         .player-progress-bar {
             height: 100%;
-            background: #333;
-            border-radius: 2px;
+            background: linear-gradient(90deg, #555 0%, #333 100%);
+            border-radius: 3px;
             width: 0%;
             transition: width 0.1s linear;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        body.playing-mode .player-progress-bar {
+            background: linear-gradient(90deg, #6a9fd4 0%, #4a7fb4 100%);
         }
 
         .player-time {
             display: flex;
             justify-content: space-between;
             font-size: 10px;
-            opacity: 0.6;
-            margin-bottom: 15px;
+            opacity: 0.5;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        body.playing-mode .player-time {
+            border-bottom-color: rgba(255, 255, 255, 0.08);
         }
 
         .player-controls {
@@ -256,28 +297,45 @@
             color: #333;
             cursor: pointer;
             padding: 5px;
-            transition: opacity 0.3s, transform 0.2s;
+            transition: all 0.2s ease;
             font-size: 14px;
+        }
+
+        body.playing-mode .player-btn {
+            color: rgba(255, 255, 255, 0.8);
         }
 
         .player-btn:hover {
             opacity: 0.7;
+            transform: scale(1.1);
         }
 
         .player-btn.play-pause {
-            width: 44px;
-            height: 44px;
+            width: 48px;
+            height: 48px;
             border: 2px solid #333;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
             font-size: 16px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.05) 100%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        body.playing-mode .player-btn.play-pause {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
         }
 
         .player-btn.play-pause:hover {
-            background: rgba(0, 0, 0, 0.05);
-            transform: scale(1.05);
+            background: rgba(0, 0, 0, 0.08);
+            transform: scale(1.08);
+        }
+
+        body.playing-mode .player-btn.play-pause:hover {
+            background: rgba(255, 255, 255, 0.15);
         }
 
         
@@ -321,7 +379,6 @@
 
             .song-item .title {
                 font-size: 7px;
-                max-width: 50px;
             }
 
             .center-player {
