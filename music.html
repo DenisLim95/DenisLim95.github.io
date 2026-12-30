@@ -861,7 +861,8 @@
                     // Branch in different directions
                     const branchOffset = ((i / numBranches) - 0.5) * 1.0 + (Math.random() - 0.5) * 0.3;
                     const branchAngle = this.angle + branchOffset;
-                    const branchDelay = vineTime + 0.3 + Math.random() * 0.5;
+                    // Minimal delay so branches start almost immediately
+                    const branchDelay = vineTime + Math.random() * 0.1;
                     vines.push(new Vine(this.x, this.y, branchAngle, this.generation + 1, branchDelay));
                 }
             }
