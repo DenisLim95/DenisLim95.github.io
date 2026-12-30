@@ -693,6 +693,9 @@
         resizeFractalCanvas();
         window.addEventListener('resize', resizeFractalCanvas);
 
+        // Declare flowerAnimationActive early so drawFractal can reference it
+        let flowerAnimationActive = false;
+
         function drawFractal() {
             time += 0.003;
             const w = fractalCanvas.width;
@@ -781,7 +784,7 @@
         const flowerCtx = flowerCanvas.getContext('2d');
         let vines = [];
         let vineFlowers = [];
-        let flowerAnimationActive = false;
+        // flowerAnimationActive is declared earlier (before drawFractal)
         let vineTime = 0;
 
         function resizeFlowerCanvas() {
