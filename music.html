@@ -76,6 +76,24 @@
             opacity: 1;
         }
 
+        /* Video background for hyori/soul prelude */
+        .video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1s ease;
+            pointer-events: none;
+        }
+
+        .video-bg.active {
+            opacity: 0.6;
+        }
+
         /* Spotlight/vignette overlay */
         .spotlight {
             position: fixed;
@@ -419,6 +437,9 @@
         <canvas id="fractalCanvas"></canvas>
     </div>
     <canvas class="flower-canvas" id="flowerCanvas"></canvas>
+    <video class="video-bg" id="videoBg" loop muted playsinline>
+        <source src="music/dance-bg.mp4" type="video/mp4">
+    </video>
     <div class="spotlight" id="spotlight"></div>
 
     <nav>
@@ -576,6 +597,7 @@
 
             // Stop any special effects
             stopFlowerAnimation();
+            stopVideoBackground();
 
             currentSongIndex = index;
             loadSong(index);
@@ -591,6 +613,8 @@
             const songTitle = songs[index].title.toLowerCase();
             if (songTitle === 'flores de eden') {
                 startFlowerAnimation();
+            } else if (songTitle === 'hyori' || songTitle === 'soul prelude') {
+                startVideoBackground();
             }
 
             // Start playing the new song
@@ -618,6 +642,10 @@
 
             if (isPlaying) {
                 audioPlayer.pause();
+                // Pause video if active
+                if (videoBg.classList.contains('active')) {
+                    videoBg.pause();
+                }
             } else {
                 initVisualizer();
                 if (audioContext && audioContext.state === 'suspended') {
@@ -625,6 +653,10 @@
                 }
                 audioPlayer.play();
                 drawVisualizer();
+                // Resume video if active
+                if (videoBg.classList.contains('active')) {
+                    videoBg.play();
+                }
             }
             isPlaying = !isPlaying;
             updatePlayPauseBtn();
@@ -986,6 +1018,20 @@
             vineFlowers = [];
             flowerCanvas.classList.remove('active');
             flowerCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
+        }
+
+        // Video background for hyori/soul prelude
+        const videoBg = document.getElementById('videoBg');
+
+        function startVideoBackground() {
+            videoBg.currentTime = 0;
+            videoBg.play();
+            videoBg.classList.add('active');
+        }
+
+        function stopVideoBackground() {
+            videoBg.pause();
+            videoBg.classList.remove('active');
         }
 
         let lastVineTime = 0;
