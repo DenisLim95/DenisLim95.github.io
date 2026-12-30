@@ -673,15 +673,36 @@
             const cy = h / 2;
             const maxRadius = Math.min(w, h) * 0.6;
 
+            // Get frequency data for audio reactivity
+            let freqBands = [0, 0, 0, 0, 0]; // lows, mid-lows, mids, mid-highs, highs
+            if (analyser && dataArray && isPlaying) {
+                analyser.getByteFrequencyData(dataArray);
+                const bandSize = Math.floor(dataArray.length / 5);
+                for (let b = 0; b < 5; b++) {
+                    let sum = 0;
+                    for (let j = b * bandSize; j < (b + 1) * bandSize; j++) {
+                        sum += dataArray[j];
+                    }
+                    freqBands[b] = sum / bandSize / 255; // Normalize to 0-1
+                }
+            }
+
             for (let i = 0; i < 5; i++) {
                 const layerTime = time + i * 0.5;
+
+                // Audio reactivity - each layer responds to different frequency band
+                const audioIntensity = freqBands[i];
+                const audioScale = 1 + audioIntensity * 0.3; // Scale up to 30% based on audio
+                const audioWobble = audioIntensity * 0.2; // Extra wobble from audio
 
                 fctx.beginPath();
                 for (let angle = 0; angle < Math.PI * 2; angle += 0.02) {
                     const noise = Math.sin(angle * 3 + layerTime) * 0.3 +
                                   Math.sin(angle * 5 - layerTime * 1.3) * 0.2 +
-                                  Math.sin(angle * 7 + layerTime * 0.7) * 0.15;
-                    const r = maxRadius * (0.3 + i * 0.12) * (1 + noise * 0.4);
+                                  Math.sin(angle * 7 + layerTime * 0.7) * 0.15 +
+                                  Math.sin(angle * 11 + time * 3) * audioWobble; // Audio-reactive wobble
+                    const baseRadius = maxRadius * (0.3 + i * 0.12);
+                    const r = baseRadius * audioScale * (1 + noise * 0.4);
                     const x = cx + Math.cos(angle + layerTime * (0.1 + i * 0.05)) * r;
                     const y = cy + Math.sin(angle + layerTime * (0.1 + i * 0.05)) * r;
 
@@ -693,15 +714,16 @@
                 }
                 fctx.closePath();
 
-                // Use different colors based on mode
+                // Use different colors based on mode, with audio-reactive opacity
+                const audioOpacity = 0.15 + audioIntensity * 0.35;
                 if (isPlayingMode) {
                     const blue = 100 + i * 20;
-                    fctx.strokeStyle = `rgba(80, ${blue}, 180, 0.25)`;
+                    fctx.strokeStyle = `rgba(80, ${blue}, 180, ${audioOpacity + 0.1})`;
                 } else {
                     const grey = 120 + i * 15;
                     fctx.strokeStyle = `rgba(${grey}, ${grey}, ${grey}, 0.2)`;
                 }
-                fctx.lineWidth = 1;
+                fctx.lineWidth = 1 + audioIntensity * 1.5; // Thicker lines on beats
                 fctx.stroke();
             }
 
