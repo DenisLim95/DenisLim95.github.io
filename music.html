@@ -954,7 +954,11 @@
                 // Start position on the edge of the player
                 const startX = cx + Math.cos(angle) * playerRadiusX;
                 const startY = cy + Math.sin(angle) * playerRadiusY;
-                vines.push(new Vine(startX, startY, angle, 0, i * 0.3));
+                const vine = new Vine(startX, startY, angle, 0, i * 0.1);
+                // Initial vines branch very early (after ~1 sec of growth)
+                vine.branchPoint = 0.15 + Math.random() * 0.1;
+                vine.growSpeed = 15 + Math.random() * 10;
+                vines.push(vine);
             }
 
             flowerCanvas.classList.add('active');
