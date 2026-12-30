@@ -876,12 +876,12 @@
             }
 
             spawnBranches() {
-                const numBranches = 1 + Math.floor(Math.random() * 2);
+                const numBranches = 2 + Math.floor(Math.random() * 2); // 2-3 branches
                 for (let i = 0; i < numBranches; i++) {
-                    // Branch slightly off from current direction
-                    const branchOffset = (Math.random() - 0.5) * 0.6;
+                    // Branch in different directions
+                    const branchOffset = ((i / numBranches) - 0.5) * 1.0 + (Math.random() - 0.5) * 0.3;
                     const branchAngle = this.angle + branchOffset;
-                    const branchDelay = vineTime + 1 + Math.random() * 1.5;
+                    const branchDelay = vineTime + 0.3 + Math.random() * 0.5;
                     vines.push(new Vine(this.x, this.y, branchAngle, this.generation + 1, branchDelay));
                 }
             }
@@ -969,14 +969,14 @@
             vineTime = 0;
             flowerCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
 
-            // Start with multiple vines from center going in all directions
+            // Start with many vines from center going in all directions
             const cx = flowerCanvas.width / 2;
             const cy = flowerCanvas.height / 2;
-            const numStartVines = 8;
+            const numStartVines = 12;
             for (let i = 0; i < numStartVines; i++) {
-                // Evenly distributed angles with tiny variation
+                // Evenly distributed angles
                 const angle = (i / numStartVines) * Math.PI * 2;
-                vines.push(new Vine(cx, cy, angle, 0, i * 0.8));
+                vines.push(new Vine(cx, cy, angle, 0, i * 0.4));
             }
 
             flowerCanvas.classList.add('active');
