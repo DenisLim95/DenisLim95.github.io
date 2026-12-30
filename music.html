@@ -769,12 +769,13 @@
         }
         drawFractal();
 
-        // Flower blooming animation for "flores de eden"
+        // Vine and flower animation for "flores de eden"
         const flowerCanvas = document.getElementById('flowerCanvas');
         const flowerCtx = flowerCanvas.getContext('2d');
-        let flowers = [];
+        let vines = [];
+        let vineFlowers = [];
         let flowerAnimationActive = false;
-        let flowerTime = 0;
+        let vineTime = 0;
 
         function resizeFlowerCanvas() {
             flowerCanvas.width = window.innerWidth;
@@ -783,56 +784,117 @@
         resizeFlowerCanvas();
         window.addEventListener('resize', resizeFlowerCanvas);
 
-        class Flower {
-            constructor(x, y, delay, generation) {
+        const vineColors = [
+            'rgba(100, 120, 180, 0.6)',
+            'rgba(80, 100, 160, 0.5)',
+            'rgba(120, 100, 180, 0.5)',
+        ];
+
+        const flowerColors = [
+            'rgba(130, 150, 220, 0.8)',  // soft blue
+            'rgba(160, 130, 220, 0.8)',  // lavender
+            'rgba(100, 130, 200, 0.7)',  // deep blue
+            'rgba(180, 150, 230, 0.7)',  // light purple
+            'rgba(140, 100, 200, 0.8)',  // violet
+            'rgba(120, 160, 230, 0.7)',  // sky blue
+        ];
+
+        class Vine {
+            constructor(x, y, angle, generation, delay) {
                 this.x = x;
                 this.y = y;
-                this.delay = delay;
+                this.startX = x;
+                this.startY = y;
+                this.angle = angle;
                 this.generation = generation;
-                this.bloomProgress = 0;
-                this.maxPetals = 5 + Math.floor(Math.random() * 3);
-                this.petalLength = 15 + Math.random() * 20 - generation * 3;
-                this.rotation = Math.random() * Math.PI * 2;
-                this.color = this.getColor();
-                this.spawned = false;
-            }
-
-            getColor() {
-                const colors = [
-                    'rgba(255, 182, 193, 0.7)', // pink
-                    'rgba(255, 218, 233, 0.7)', // light pink
-                    'rgba(255, 105, 180, 0.6)', // hot pink
-                    'rgba(255, 160, 200, 0.7)', // rose
-                    'rgba(230, 190, 255, 0.6)', // lavender
-                ];
-                return colors[Math.floor(Math.random() * colors.length)];
+                this.delay = delay;
+                this.length = 0;
+                this.maxLength = 80 + Math.random() * 120 - generation * 15;
+                this.thickness = Math.max(1, 4 - generation * 0.5);
+                this.color = vineColors[Math.floor(Math.random() * vineColors.length)];
+                this.points = [{x, y}];
+                this.branched = false;
+                this.hasFlower = Math.random() < 0.3; // 30% chance of flower
+                this.flowerSpawned = false;
+                this.curveStrength = (Math.random() - 0.5) * 0.03;
             }
 
             update(deltaTime) {
-                if (flowerTime < this.delay) return false;
+                if (vineTime < this.delay) return;
 
-                // Very slow bloom
-                this.bloomProgress = Math.min(1, this.bloomProgress + deltaTime * 0.15);
+                if (this.length < this.maxLength) {
+                    // Grow very slowly
+                    const growSpeed = 15 + Math.random() * 10;
+                    this.length += deltaTime * growSpeed;
 
-                // Spawn child flowers when halfway bloomed
-                if (!this.spawned && this.bloomProgress > 0.5 && this.generation < 4) {
-                    this.spawned = true;
-                    this.spawnChildren();
+                    // Add slight curve
+                    this.angle += this.curveStrength;
+
+                    // Update position
+                    this.x = this.startX + Math.cos(this.angle) * this.length;
+                    this.y = this.startY + Math.sin(this.angle) * this.length;
+
+                    // Add point for smooth curve
+                    if (this.points.length < this.length / 5) {
+                        this.points.push({x: this.x, y: this.y});
+                    }
                 }
 
-                return true;
+                // Branch when 60% grown
+                if (!this.branched && this.length > this.maxLength * 0.6 && this.generation < 6) {
+                    this.branched = true;
+                    this.spawnBranches();
+                }
+
+                // Spawn flower at end
+                if (!this.flowerSpawned && this.hasFlower && this.length >= this.maxLength * 0.9) {
+                    this.flowerSpawned = true;
+                    vineFlowers.push(new VineFlower(this.x, this.y, vineTime));
+                }
             }
 
-            spawnChildren() {
-                const numChildren = 2 + Math.floor(Math.random() * 2);
-                for (let i = 0; i < numChildren; i++) {
-                    const angle = this.rotation + (i / numChildren) * Math.PI * 2 + Math.random() * 0.5;
-                    const distance = this.petalLength * 2.5 + Math.random() * 30;
-                    const childX = this.x + Math.cos(angle) * distance;
-                    const childY = this.y + Math.sin(angle) * distance;
-                    const childDelay = flowerTime + 0.5 + Math.random() * 1;
-                    flowers.push(new Flower(childX, childY, childDelay, this.generation + 1));
+            spawnBranches() {
+                const numBranches = 1 + Math.floor(Math.random() * 2);
+                for (let i = 0; i < numBranches; i++) {
+                    const branchAngle = this.angle + (Math.random() - 0.5) * 1.2;
+                    const branchDelay = vineTime + Math.random() * 0.5;
+                    vines.push(new Vine(this.x, this.y, branchAngle, this.generation + 1, branchDelay));
                 }
+            }
+
+            draw(ctx) {
+                if (this.points.length < 2) return;
+
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = this.thickness;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(this.points[0].x, this.points[0].y);
+
+                for (let i = 1; i < this.points.length; i++) {
+                    ctx.lineTo(this.points[i].x, this.points[i].y);
+                }
+                ctx.stroke();
+            }
+        }
+
+        class VineFlower {
+            constructor(x, y, delay) {
+                this.x = x;
+                this.y = y;
+                this.delay = delay;
+                this.bloomProgress = 0;
+                this.maxPetals = 5 + Math.floor(Math.random() * 3);
+                this.petalLength = 8 + Math.random() * 12;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.color = flowerColors[Math.floor(Math.random() * flowerColors.length)];
+            }
+
+            update(deltaTime) {
+                if (vineTime < this.delay) return;
+                this.bloomProgress = Math.min(1, this.bloomProgress + deltaTime * 0.2);
             }
 
             draw(ctx) {
@@ -857,7 +919,7 @@
                 }
 
                 // Draw center
-                ctx.fillStyle = 'rgba(255, 220, 100, 0.9)';
+                ctx.fillStyle = 'rgba(200, 180, 255, 0.9)';
                 ctx.beginPath();
                 ctx.arc(0, 0, this.petalLength / 4, 0, Math.PI * 2);
                 ctx.fill();
@@ -868,48 +930,61 @@
 
         function startFlowerAnimation() {
             flowerAnimationActive = true;
-            flowers = [];
-            flowerTime = 0;
+            vines = [];
+            vineFlowers = [];
+            vineTime = 0;
+            flowerCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
 
-            // Start with one flower in the center
+            // Start with multiple vines from center going in all directions
             const cx = flowerCanvas.width / 2;
             const cy = flowerCanvas.height / 2;
-            flowers.push(new Flower(cx, cy, 0, 0));
+            const numStartVines = 6;
+            for (let i = 0; i < numStartVines; i++) {
+                const angle = (i / numStartVines) * Math.PI * 2 + Math.random() * 0.3;
+                vines.push(new Vine(cx, cy, angle, 0, i * 0.3));
+            }
 
             flowerCanvas.classList.add('active');
         }
 
         function stopFlowerAnimation() {
             flowerAnimationActive = false;
-            flowers = [];
+            vines = [];
+            vineFlowers = [];
             flowerCanvas.classList.remove('active');
             flowerCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
         }
 
-        let lastFlowerTime = 0;
-        function drawFlowers(timestamp) {
+        let lastVineTime = 0;
+        function drawVines(timestamp) {
             if (!flowerAnimationActive) {
-                requestAnimationFrame(drawFlowers);
+                requestAnimationFrame(drawVines);
                 return;
             }
 
-            const deltaTime = lastFlowerTime ? (timestamp - lastFlowerTime) / 1000 : 0;
-            lastFlowerTime = timestamp;
-            flowerTime += deltaTime;
+            const deltaTime = lastVineTime ? (timestamp - lastVineTime) / 1000 : 0;
+            lastVineTime = timestamp;
+            vineTime += deltaTime;
 
-            // Slow fade for trail effect
-            flowerCtx.fillStyle = 'rgba(10, 22, 40, 0.02)';
+            // Very subtle fade
+            flowerCtx.fillStyle = 'rgba(10, 22, 40, 0.008)';
             flowerCtx.fillRect(0, 0, flowerCanvas.width, flowerCanvas.height);
 
+            // Update and draw vines
+            vines.forEach(vine => {
+                vine.update(deltaTime);
+                vine.draw(flowerCtx);
+            });
+
             // Update and draw flowers
-            flowers.forEach(flower => {
+            vineFlowers.forEach(flower => {
                 flower.update(deltaTime);
                 flower.draw(flowerCtx);
             });
 
-            requestAnimationFrame(drawFlowers);
+            requestAnimationFrame(drawVines);
         }
-        requestAnimationFrame(drawFlowers);
+        requestAnimationFrame(drawVines);
 
         // Initialize
         positionSongs();
