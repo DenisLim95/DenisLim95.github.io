@@ -824,23 +824,26 @@
                 this.branched = false;
                 this.hasFlower = Math.random() < 0.25;
                 this.flowerSpawned = false;
+                // Random speed for each vine (8 to 20)
+                this.growSpeed = 8 + Math.random() * 12;
+                // Random branch point (50% to 90% of max length)
+                this.branchPoint = 0.5 + Math.random() * 0.4;
             }
 
             update(deltaTime) {
                 if (vineTime < this.delay) return;
 
                 if (this.length < this.maxLength) {
-                    // Linear growth outward
-                    const growSpeed = 12;
-                    this.length += deltaTime * growSpeed;
+                    // Linear growth outward at this vine's speed
+                    this.length += deltaTime * this.growSpeed;
 
                     // Update tip position (straight line from start)
                     this.x = this.startX + Math.cos(this.angle) * this.length;
                     this.y = this.startY + Math.sin(this.angle) * this.length;
                 }
 
-                // Branch when 70% grown
-                if (!this.branched && this.length > this.maxLength * 0.7 && this.generation < 8) {
+                // Branch at this vine's branch point
+                if (!this.branched && this.length > this.maxLength * this.branchPoint && this.generation < 8) {
                     this.branched = true;
                     this.spawnBranches();
                 }
