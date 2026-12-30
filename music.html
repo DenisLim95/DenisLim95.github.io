@@ -59,6 +59,23 @@
             opacity: 0.3;
         }
 
+        /* Flower overlay for flores de eden */
+        .flower-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        .flower-canvas.active {
+            opacity: 1;
+        }
+
         /* Spotlight/vignette overlay */
         .spotlight {
             position: fixed;
@@ -401,6 +418,7 @@
     <div class="trippy-bg" id="trippyBg">
         <canvas id="fractalCanvas"></canvas>
     </div>
+    <canvas class="flower-canvas" id="flowerCanvas"></canvas>
     <div class="spotlight" id="spotlight"></div>
 
     <nav>
@@ -556,6 +574,9 @@
             progressBar.style.width = '0%';
             currentTimeEl.textContent = '0:00';
 
+            // Stop any special effects
+            stopFlowerAnimation();
+
             currentSongIndex = index;
             loadSong(index);
             player.classList.remove('hidden');
@@ -565,6 +586,12 @@
             document.getElementById('trippyBg').classList.add('playing');
             document.getElementById('spotlight').classList.add('active');
             document.body.classList.add('playing-mode');
+
+            // Check for special song effects
+            const songTitle = songs[index].title.toLowerCase();
+            if (songTitle === 'flores de eden') {
+                startFlowerAnimation();
+            }
 
             // Start playing the new song
             initVisualizer();
@@ -741,6 +768,148 @@
             requestAnimationFrame(drawFractal);
         }
         drawFractal();
+
+        // Flower blooming animation for "flores de eden"
+        const flowerCanvas = document.getElementById('flowerCanvas');
+        const flowerCtx = flowerCanvas.getContext('2d');
+        let flowers = [];
+        let flowerAnimationActive = false;
+        let flowerTime = 0;
+
+        function resizeFlowerCanvas() {
+            flowerCanvas.width = window.innerWidth;
+            flowerCanvas.height = window.innerHeight;
+        }
+        resizeFlowerCanvas();
+        window.addEventListener('resize', resizeFlowerCanvas);
+
+        class Flower {
+            constructor(x, y, delay, generation) {
+                this.x = x;
+                this.y = y;
+                this.delay = delay;
+                this.generation = generation;
+                this.bloomProgress = 0;
+                this.maxPetals = 5 + Math.floor(Math.random() * 3);
+                this.petalLength = 15 + Math.random() * 20 - generation * 3;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.color = this.getColor();
+                this.spawned = false;
+            }
+
+            getColor() {
+                const colors = [
+                    'rgba(255, 182, 193, 0.7)', // pink
+                    'rgba(255, 218, 233, 0.7)', // light pink
+                    'rgba(255, 105, 180, 0.6)', // hot pink
+                    'rgba(255, 160, 200, 0.7)', // rose
+                    'rgba(230, 190, 255, 0.6)', // lavender
+                ];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update(deltaTime) {
+                if (flowerTime < this.delay) return false;
+
+                // Very slow bloom
+                this.bloomProgress = Math.min(1, this.bloomProgress + deltaTime * 0.15);
+
+                // Spawn child flowers when halfway bloomed
+                if (!this.spawned && this.bloomProgress > 0.5 && this.generation < 4) {
+                    this.spawned = true;
+                    this.spawnChildren();
+                }
+
+                return true;
+            }
+
+            spawnChildren() {
+                const numChildren = 2 + Math.floor(Math.random() * 2);
+                for (let i = 0; i < numChildren; i++) {
+                    const angle = this.rotation + (i / numChildren) * Math.PI * 2 + Math.random() * 0.5;
+                    const distance = this.petalLength * 2.5 + Math.random() * 30;
+                    const childX = this.x + Math.cos(angle) * distance;
+                    const childY = this.y + Math.sin(angle) * distance;
+                    const childDelay = flowerTime + 0.5 + Math.random() * 1;
+                    flowers.push(new Flower(childX, childY, childDelay, this.generation + 1));
+                }
+            }
+
+            draw(ctx) {
+                if (this.bloomProgress <= 0) return;
+
+                const scale = this.bloomProgress;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.scale(scale, scale);
+
+                // Draw petals
+                ctx.fillStyle = this.color;
+                for (let i = 0; i < this.maxPetals; i++) {
+                    const angle = (i / this.maxPetals) * Math.PI * 2;
+                    ctx.save();
+                    ctx.rotate(angle);
+                    ctx.beginPath();
+                    ctx.ellipse(0, -this.petalLength / 2, this.petalLength / 3, this.petalLength / 1.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Draw center
+                ctx.fillStyle = 'rgba(255, 220, 100, 0.9)';
+                ctx.beginPath();
+                ctx.arc(0, 0, this.petalLength / 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        function startFlowerAnimation() {
+            flowerAnimationActive = true;
+            flowers = [];
+            flowerTime = 0;
+
+            // Start with one flower in the center
+            const cx = flowerCanvas.width / 2;
+            const cy = flowerCanvas.height / 2;
+            flowers.push(new Flower(cx, cy, 0, 0));
+
+            flowerCanvas.classList.add('active');
+        }
+
+        function stopFlowerAnimation() {
+            flowerAnimationActive = false;
+            flowers = [];
+            flowerCanvas.classList.remove('active');
+            flowerCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
+        }
+
+        let lastFlowerTime = 0;
+        function drawFlowers(timestamp) {
+            if (!flowerAnimationActive) {
+                requestAnimationFrame(drawFlowers);
+                return;
+            }
+
+            const deltaTime = lastFlowerTime ? (timestamp - lastFlowerTime) / 1000 : 0;
+            lastFlowerTime = timestamp;
+            flowerTime += deltaTime;
+
+            // Slow fade for trail effect
+            flowerCtx.fillStyle = 'rgba(10, 22, 40, 0.02)';
+            flowerCtx.fillRect(0, 0, flowerCanvas.width, flowerCanvas.height);
+
+            // Update and draw flowers
+            flowers.forEach(flower => {
+                flower.update(deltaTime);
+                flower.draw(flowerCtx);
+            });
+
+            requestAnimationFrame(drawFlowers);
+        }
+        requestAnimationFrame(drawFlowers);
 
         // Initialize
         positionSongs();
