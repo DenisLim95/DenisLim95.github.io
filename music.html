@@ -820,49 +820,22 @@
                 this.maxLength = 150 + Math.random() * 100 - generation * 12;
                 this.thickness = Math.max(1.5, 3.5 - generation * 0.4);
                 this.color = vineColors[Math.floor(Math.random() * vineColors.length)];
-                this.points = [{x, y}];
                 this.branched = false;
                 this.hasFlower = Math.random() < 0.25;
                 this.flowerSpawned = false;
-                // Very gentle curve - changes direction slowly over time
-                this.curvature = (Math.random() - 0.5) * 0.008;
-                this.started = false;
             }
 
             update(deltaTime) {
                 if (vineTime < this.delay) return;
 
-                this.started = true;
+                if (this.length < this.maxLength) {
+                    // Linear growth outward
+                    const growSpeed = 12;
+                    this.length += deltaTime * growSpeed;
 
-                if (this.targetLength < this.maxLength) {
-                    // Increment target length slowly
-                    this.targetLength += deltaTime * 6;
-                }
-
-                // Smoothly interpolate current length toward target
-                const diff = this.targetLength - this.length;
-                if (diff > 0.1) {
-                    this.length += diff * 0.08; // Smooth easing
-
-                    // Gradually adjust angle for gentle curve
-                    this.angle += this.curvature;
-
-                    // Calculate new tip position based on current angle
-                    const lastPoint = this.points[this.points.length - 1];
-                    const stepSize = 2;
-                    const distFromLast = Math.sqrt(
-                        Math.pow(this.x - lastPoint.x, 2) +
-                        Math.pow(this.y - lastPoint.y, 2)
-                    );
-
-                    // Move tip forward
-                    this.x += Math.cos(this.angle) * deltaTime * 6 * 0.08 * (this.targetLength - this.length + 10);
-                    this.y += Math.sin(this.angle) * deltaTime * 6 * 0.08 * (this.targetLength - this.length + 10);
-
-                    // Add new point when we've moved enough
-                    if (distFromLast > stepSize) {
-                        this.points.push({x: this.x, y: this.y});
-                    }
+                    // Update tip position (straight line from start)
+                    this.x = this.startX + Math.cos(this.angle) * this.length;
+                    this.y = this.startY + Math.sin(this.angle) * this.length;
                 }
 
                 // Branch when 70% grown
@@ -890,29 +863,16 @@
             }
 
             draw(ctx) {
-                if (this.points.length < 2) return;
+                if (this.length < 1) return;
 
                 ctx.strokeStyle = this.color;
                 ctx.lineWidth = this.thickness;
                 ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
 
+                // Simple straight line from start to current position
                 ctx.beginPath();
-                ctx.moveTo(this.points[0].x, this.points[0].y);
-
-                // Use quadratic curves for smooth lines
-                for (let i = 1; i < this.points.length - 1; i++) {
-                    const xc = (this.points[i].x + this.points[i + 1].x) / 2;
-                    const yc = (this.points[i].y + this.points[i + 1].y) / 2;
-                    ctx.quadraticCurveTo(this.points[i].x, this.points[i].y, xc, yc);
-                }
-
-                // Draw to current tip
-                if (this.points.length >= 2) {
-                    const last = this.points[this.points.length - 1];
-                    ctx.quadraticCurveTo(last.x, last.y, this.x, this.y);
-                }
-
+                ctx.moveTo(this.startX, this.startY);
+                ctx.lineTo(this.x, this.y);
                 ctx.stroke();
             }
         }
