@@ -954,10 +954,11 @@
                 // Start position on the edge of the player
                 const startX = cx + Math.cos(angle) * playerRadiusX;
                 const startY = cy + Math.sin(angle) * playerRadiusY;
-                const vine = new Vine(startX, startY, angle, 0, i * 0.1);
-                // Initial vines branch very early (after ~1 sec of growth)
-                vine.branchPoint = 0.15 + Math.random() * 0.1;
-                vine.growSpeed = 15 + Math.random() * 10;
+                // Initial vines start 2 seconds after play, staggered slightly
+                const vine = new Vine(startX, startY, angle, 0, 2 + i * 0.05);
+                // Branch ~1 second after starting (at ~20 units of growth at speed 20)
+                vine.branchPoint = 0.1 + Math.random() * 0.05;
+                vine.growSpeed = 18 + Math.random() * 8;
                 vines.push(vine);
             }
 
@@ -981,21 +982,29 @@
 
             const deltaTime = lastVineTime ? (timestamp - lastVineTime) / 1000 : 0;
             lastVineTime = timestamp;
-            vineTime += deltaTime;
+
+            // Only advance time if audio is playing (pause vines when paused)
+            if (isPlaying) {
+                vineTime += deltaTime;
+            }
 
             // Very subtle fade
             flowerCtx.fillStyle = 'rgba(10, 22, 40, 0.008)';
             flowerCtx.fillRect(0, 0, flowerCanvas.width, flowerCanvas.height);
 
-            // Update and draw vines
+            // Update and draw vines (only update if playing)
             vines.forEach(vine => {
-                vine.update(deltaTime);
+                if (isPlaying) {
+                    vine.update(deltaTime);
+                }
                 vine.draw(flowerCtx);
             });
 
             // Update and draw flowers
             vineFlowers.forEach(flower => {
-                flower.update(deltaTime);
+                if (isPlaying) {
+                    flower.update(deltaTime);
+                }
                 flower.draw(flowerCtx);
             });
 
