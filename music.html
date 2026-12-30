@@ -1015,9 +1015,8 @@
                 breathPhase += deltaTime * 1.5;
             }
 
-            // Very subtle fade
-            flowerCtx.fillStyle = 'rgba(10, 22, 40, 0.008)';
-            flowerCtx.fillRect(0, 0, flowerCanvas.width, flowerCanvas.height);
+            // Clear canvas each frame
+            flowerCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
 
             // Update and draw vines (only update if playing)
             vines.forEach(vine => {
