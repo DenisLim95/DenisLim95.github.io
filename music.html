@@ -799,7 +799,17 @@
             'rgba(80, 140, 70, 0.6)',   // leaf green
             'rgba(50, 100, 50, 0.6)',   // dark green
             'rgba(70, 130, 80, 0.6)',   // sage green
+            'rgba(90, 160, 90, 0.5)',   // light green
+            'rgba(40, 90, 40, 0.7)',    // deep forest
+            'rgba(100, 150, 70, 0.6)',  // yellow-green
+            'rgba(55, 110, 65, 0.65)',  // moss green
         ];
+
+        // Wind effect
+        let windStrength = 0;
+        let windDirection = 0;
+        let windTime = 0;
+        let nextWindTime = 3 + Math.random() * 4;
 
         const flowerColors = [
             'rgba(130, 150, 220, 0.8)',  // soft blue
@@ -822,12 +832,17 @@
                 this.thickness = Math.max(1.5, 3.5 - generation * 0.4);
                 this.color = vineColors[Math.floor(Math.random() * vineColors.length)];
                 this.branched = false;
-                this.hasFlower = Math.random() < 0.25;
+                // Higher flower chance for generations 1-3 (after 2nd branch)
+                const flowerChance = generation >= 1 && generation <= 3 ? 0.5 : 0.25;
+                this.hasFlower = Math.random() < flowerChance;
                 this.flowerSpawned = false;
                 // Random speed for each vine (4 to 10) - halved for slower growth
                 this.growSpeed = 4 + Math.random() * 6;
                 // Random branch point (50% to 90% of max length)
                 this.branchPoint = 0.5 + Math.random() * 0.4;
+                // Wind offset for sway
+                this.windOffsetX = 0;
+                this.windOffsetY = 0;
             }
 
             update(deltaTime) {
@@ -837,9 +852,17 @@
                     // Linear growth outward at this vine's speed
                     this.length += deltaTime * this.growSpeed;
 
-                    // Update tip position (straight line from start)
-                    this.x = this.startX + Math.cos(this.angle) * this.length;
-                    this.y = this.startY + Math.sin(this.angle) * this.length;
+                    // Base position (straight line from start)
+                    const baseX = this.startX + Math.cos(this.angle) * this.length;
+                    const baseY = this.startY + Math.sin(this.angle) * this.length;
+
+                    // Apply wind offset (scales with length for realistic sway)
+                    const windFactor = this.length / 100;
+                    this.windOffsetX += (windStrength * Math.cos(windDirection) * windFactor - this.windOffsetX) * 0.1;
+                    this.windOffsetY += (windStrength * Math.sin(windDirection) * windFactor - this.windOffsetY) * 0.1;
+
+                    this.x = baseX + this.windOffsetX;
+                    this.y = baseY + this.windOffsetY;
                 }
 
                 // Branch at this vine's branch point
@@ -884,6 +907,8 @@
 
         class VineFlower {
             constructor(x, y, delay) {
+                this.baseX = x;
+                this.baseY = y;
                 this.x = x;
                 this.y = y;
                 this.delay = delay;
@@ -892,11 +917,19 @@
                 this.petalLength = 8 + Math.random() * 12;
                 this.rotation = Math.random() * Math.PI * 2;
                 this.color = flowerColors[Math.floor(Math.random() * flowerColors.length)];
+                this.windOffsetX = 0;
+                this.windOffsetY = 0;
             }
 
             update(deltaTime) {
                 if (vineTime < this.delay) return;
                 this.bloomProgress = Math.min(1, this.bloomProgress + deltaTime * 0.2);
+
+                // Apply wind sway
+                this.windOffsetX += (windStrength * Math.cos(windDirection) * 0.5 - this.windOffsetX) * 0.1;
+                this.windOffsetY += (windStrength * Math.sin(windDirection) * 0.5 - this.windOffsetY) * 0.1;
+                this.x = this.baseX + this.windOffsetX;
+                this.y = this.baseY + this.windOffsetY;
             }
 
             draw(ctx) {
@@ -985,6 +1018,17 @@
             // Only advance time if audio is playing (pause vines when paused)
             if (isPlaying) {
                 vineTime += deltaTime;
+                windTime += deltaTime;
+
+                // Wind gusts every few seconds
+                if (windTime > nextWindTime) {
+                    windStrength = 15 + Math.random() * 20;
+                    windDirection = Math.random() * Math.PI * 2;
+                    nextWindTime = windTime + 3 + Math.random() * 4;
+                }
+
+                // Wind dies down gradually
+                windStrength *= 0.98;
             }
 
             // Very subtle fade
