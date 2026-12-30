@@ -805,8 +805,13 @@
             'rgba(55, 110, 65, 0.65)',  // moss green
         ];
 
-        // Breathing effect - gentle rhythmic expansion/contraction
-        let breathPhase = 0;
+        // Wind effect - gusts from random directions
+        let windX = 0;
+        let windY = 0;
+        let targetWindX = 0;
+        let targetWindY = 0;
+        let windTimer = 0;
+        let nextGustTime = 2 + Math.random() * 3;
 
         const flowerColors = [
             'rgba(130, 150, 220, 0.8)',  // soft blue
@@ -837,6 +842,10 @@
                 this.growSpeed = 4 + Math.random() * 6;
                 // Random branch point (50% to 90% of max length)
                 this.branchPoint = 0.5 + Math.random() * 0.4;
+                // Wind response - longer vines sway more
+                this.swayOffsetX = 0;
+                this.swayOffsetY = 0;
+                this.swaySpeed = 0.03 + Math.random() * 0.02;
             }
 
             update(deltaTime) {
@@ -845,14 +854,18 @@
                 if (this.length < this.maxLength) {
                     // Linear growth outward at this vine's speed
                     this.length += deltaTime * this.growSpeed;
-
-                    // Breathing effect - vines gently expand/contract from center
-                    const breathAmount = Math.sin(breathPhase) * 0.08;
-                    const breathScale = 1 + breathAmount * (this.length / 150);
-
-                    this.x = this.startX + Math.cos(this.angle) * this.length * breathScale;
-                    this.y = this.startY + Math.sin(this.angle) * this.length * breathScale;
                 }
+
+                // Wind sway - smoothly interpolate toward wind, scaled by length
+                const swayFactor = Math.min(this.length / 80, 1.5);
+                this.swayOffsetX += (windX * swayFactor - this.swayOffsetX) * this.swaySpeed;
+                this.swayOffsetY += (windY * swayFactor - this.swayOffsetY) * this.swaySpeed;
+
+                // Base position plus wind offset at the tip
+                const baseX = this.startX + Math.cos(this.angle) * this.length;
+                const baseY = this.startY + Math.sin(this.angle) * this.length;
+                this.x = baseX + this.swayOffsetX;
+                this.y = baseY + this.swayOffsetY;
 
                 // Branch at this vine's branch point
                 if (!this.branched && this.length > this.maxLength * this.branchPoint && this.generation < 8) {
@@ -905,24 +918,27 @@
                 this.maxPetals = 5 + Math.floor(Math.random() * 3);
                 this.petalLength = 8 + Math.random() * 12;
                 this.rotation = Math.random() * Math.PI * 2;
+                this.baseRotation = this.rotation;
                 this.color = flowerColors[Math.floor(Math.random() * flowerColors.length)];
-                // Store center for breathing calculation
-                this.centerX = flowerCanvas.width / 2;
-                this.centerY = flowerCanvas.height / 2;
+                this.swayOffsetX = 0;
+                this.swayOffsetY = 0;
+                this.swaySpeed = 0.04 + Math.random() * 0.02;
             }
 
             update(deltaTime) {
                 if (vineTime < this.delay) return;
                 this.bloomProgress = Math.min(1, this.bloomProgress + deltaTime * 0.2);
 
-                // Breathing - flowers pulse slightly with the breath
-                const breathAmount = Math.sin(breathPhase) * 0.08;
-                const dx = this.baseX - this.centerX;
-                const dy = this.baseY - this.centerY;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                const breathScale = 1 + breathAmount * (dist / 150);
-                this.x = this.centerX + dx * breathScale;
-                this.y = this.centerY + dy * breathScale;
+                // Wind sway - flowers bob in the wind
+                this.swayOffsetX += (windX * 0.8 - this.swayOffsetX) * this.swaySpeed;
+                this.swayOffsetY += (windY * 0.8 - this.swayOffsetY) * this.swaySpeed;
+                this.x = this.baseX + this.swayOffsetX;
+                this.y = this.baseY + this.swayOffsetY;
+
+                // Flowers tilt slightly in wind direction
+                const windAngle = Math.atan2(windY, windX);
+                const windMag = Math.sqrt(windX * windX + windY * windY);
+                this.rotation = this.baseRotation + windAngle * 0.1 * Math.min(windMag / 20, 1);
             }
 
             draw(ctx) {
@@ -1011,8 +1027,24 @@
             // Only advance time if audio is playing (pause vines when paused)
             if (isPlaying) {
                 vineTime += deltaTime;
-                // Slow breathing cycle (~4 seconds per breath)
-                breathPhase += deltaTime * 1.5;
+                windTimer += deltaTime;
+
+                // Wind gusts at random intervals
+                if (windTimer > nextGustTime) {
+                    // Random wind direction and strength
+                    const gustAngle = Math.random() * Math.PI * 2;
+                    const gustStrength = 15 + Math.random() * 25;
+                    targetWindX = Math.cos(gustAngle) * gustStrength;
+                    targetWindY = Math.sin(gustAngle) * gustStrength;
+                    nextGustTime = windTimer + 2 + Math.random() * 4;
+                }
+
+                // Smoothly interpolate wind toward target, then decay
+                windX += (targetWindX - windX) * 0.02;
+                windY += (targetWindY - windY) * 0.02;
+                // Wind dies down over time
+                targetWindX *= 0.995;
+                targetWindY *= 0.995;
             }
 
             // Clear canvas each frame
