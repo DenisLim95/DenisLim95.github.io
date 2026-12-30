@@ -810,13 +810,14 @@
 
         class Vine {
             constructor(x, y, angle, generation, delay) {
+                this.startX = x;
+                this.startY = y;
                 this.x = x;
                 this.y = y;
                 this.angle = angle;
                 this.generation = generation;
                 this.delay = delay;
                 this.length = 0;
-                this.targetLength = 0;
                 this.maxLength = 150 + Math.random() * 100 - generation * 12;
                 this.thickness = Math.max(1.5, 3.5 - generation * 0.4);
                 this.color = vineColors[Math.floor(Math.random() * vineColors.length)];
