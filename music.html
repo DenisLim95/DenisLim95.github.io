@@ -972,14 +972,24 @@
             vineTime = 0;
             flowerCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
 
-            // Start with many vines from center going in all directions
+            // Get player dimensions to spawn vines from its edge
+            const playerEl = document.getElementById('player');
+            const playerRect = playerEl.getBoundingClientRect();
             const cx = flowerCanvas.width / 2;
             const cy = flowerCanvas.height / 2;
-            const numStartVines = 12;
+
+            // Player radius (approximate as ellipse)
+            const playerRadiusX = playerRect.width / 2 + 20;
+            const playerRadiusY = playerRect.height / 2 + 20;
+
+            // Start vines from the edge of the player
+            const numStartVines = 16;
             for (let i = 0; i < numStartVines; i++) {
-                // Evenly distributed angles
                 const angle = (i / numStartVines) * Math.PI * 2;
-                vines.push(new Vine(cx, cy, angle, 0, i * 0.4));
+                // Start position on the edge of the player
+                const startX = cx + Math.cos(angle) * playerRadiusX;
+                const startY = cy + Math.sin(angle) * playerRadiusY;
+                vines.push(new Vine(startX, startY, angle, 0, i * 0.3));
             }
 
             flowerCanvas.classList.add('active');
