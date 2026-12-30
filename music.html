@@ -824,8 +824,8 @@
                 this.branched = false;
                 this.hasFlower = Math.random() < 0.25;
                 this.flowerSpawned = false;
-                // Random speed for each vine (8 to 20)
-                this.growSpeed = 8 + Math.random() * 12;
+                // Random speed for each vine (4 to 10) - halved for slower growth
+                this.growSpeed = 4 + Math.random() * 6;
                 // Random branch point (50% to 90% of max length)
                 this.branchPoint = 0.5 + Math.random() * 0.4;
             }
@@ -943,22 +943,21 @@
             const cx = flowerCanvas.width / 2;
             const cy = flowerCanvas.height / 2;
 
-            // Player radius (approximate as ellipse)
-            const playerRadiusX = playerRect.width / 2 + 20;
-            const playerRadiusY = playerRect.height / 2 + 20;
+            // Start closer to center (small offset from center)
+            const startRadius = 30;
 
-            // Start vines from the edge of the player
+            // Start vines close to center
             const numStartVines = 16;
             for (let i = 0; i < numStartVines; i++) {
                 const angle = (i / numStartVines) * Math.PI * 2;
-                // Start position on the edge of the player
-                const startX = cx + Math.cos(angle) * playerRadiusX;
-                const startY = cy + Math.sin(angle) * playerRadiusY;
+                // Start position close to center
+                const startX = cx + Math.cos(angle) * startRadius;
+                const startY = cy + Math.sin(angle) * startRadius;
                 // Initial vines start 2 seconds after play, staggered slightly
                 const vine = new Vine(startX, startY, angle, 0, 2 + i * 0.05);
-                // Branch ~1 second after starting (at ~20 units of growth at speed 20)
+                // Branch ~1 second after starting
                 vine.branchPoint = 0.1 + Math.random() * 0.05;
-                vine.growSpeed = 18 + Math.random() * 8;
+                vine.growSpeed = 9 + Math.random() * 4;
                 vines.push(vine);
             }
 
