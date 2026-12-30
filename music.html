@@ -856,27 +856,29 @@
                     this.length += deltaTime * this.growSpeed;
                 }
 
+                // Base position (no wind) - used for spawning branches/flowers
+                this.tipBaseX = this.startX + Math.cos(this.angle) * this.length;
+                this.tipBaseY = this.startY + Math.sin(this.angle) * this.length;
+
                 // Wind sway - smoothly interpolate toward wind, scaled by length
                 const swayFactor = Math.min(this.length / 80, 1.5);
                 this.swayOffsetX += (windX * swayFactor - this.swayOffsetX) * this.swaySpeed;
                 this.swayOffsetY += (windY * swayFactor - this.swayOffsetY) * this.swaySpeed;
 
-                // Base position plus wind offset at the tip
-                const baseX = this.startX + Math.cos(this.angle) * this.length;
-                const baseY = this.startY + Math.sin(this.angle) * this.length;
-                this.x = baseX + this.swayOffsetX;
-                this.y = baseY + this.swayOffsetY;
+                // Final position with wind offset
+                this.x = this.tipBaseX + this.swayOffsetX;
+                this.y = this.tipBaseY + this.swayOffsetY;
 
-                // Branch at this vine's branch point
+                // Branch at this vine's branch point (use base position, not wind-offset)
                 if (!this.branched && this.length > this.maxLength * this.branchPoint && this.generation < 8) {
                     this.branched = true;
                     this.spawnBranches();
                 }
 
-                // Spawn flower at end
+                // Spawn flower at end - pass parent vine reference
                 if (!this.flowerSpawned && this.hasFlower && this.length >= this.maxLength * 0.9) {
                     this.flowerSpawned = true;
-                    vineFlowers.push(new VineFlower(this.x, this.y, vineTime));
+                    vineFlowers.push(new VineFlower(this, vineTime));
                 }
             }
 
@@ -888,7 +890,8 @@
                     const branchAngle = this.angle + branchOffset;
                     // Minimal delay so branches start almost immediately
                     const branchDelay = vineTime + Math.random() * 0.1;
-                    vines.push(new Vine(this.x, this.y, branchAngle, this.generation + 1, branchDelay));
+                    // Use base position for branch start, not wind-offset position
+                    vines.push(new Vine(this.tipBaseX, this.tipBaseY, branchAngle, this.generation + 1, branchDelay));
                 }
             }
 
@@ -908,11 +911,11 @@
         }
 
         class VineFlower {
-            constructor(x, y, delay) {
-                this.baseX = x;
-                this.baseY = y;
-                this.x = x;
-                this.y = y;
+            constructor(parentVine, delay) {
+                // Store reference to parent vine to track its tip
+                this.parentVine = parentVine;
+                this.x = parentVine.x;
+                this.y = parentVine.y;
                 this.delay = delay;
                 this.bloomProgress = 0;
                 this.maxPetals = 5 + Math.floor(Math.random() * 3);
@@ -920,25 +923,20 @@
                 this.rotation = Math.random() * Math.PI * 2;
                 this.baseRotation = this.rotation;
                 this.color = flowerColors[Math.floor(Math.random() * flowerColors.length)];
-                this.swayOffsetX = 0;
-                this.swayOffsetY = 0;
-                this.swaySpeed = 0.04 + Math.random() * 0.02;
             }
 
             update(deltaTime) {
                 if (vineTime < this.delay) return;
                 this.bloomProgress = Math.min(1, this.bloomProgress + deltaTime * 0.2);
 
-                // Wind sway - flowers bob in the wind
-                this.swayOffsetX += (windX * 0.8 - this.swayOffsetX) * this.swaySpeed;
-                this.swayOffsetY += (windY * 0.8 - this.swayOffsetY) * this.swaySpeed;
-                this.x = this.baseX + this.swayOffsetX;
-                this.y = this.baseY + this.swayOffsetY;
+                // Track parent vine's tip position (follows vine movement)
+                this.x = this.parentVine.x;
+                this.y = this.parentVine.y;
 
                 // Flowers tilt slightly in wind direction
                 const windAngle = Math.atan2(windY, windX);
                 const windMag = Math.sqrt(windX * windX + windY * windY);
-                this.rotation = this.baseRotation + windAngle * 0.1 * Math.min(windMag / 20, 1);
+                this.rotation = this.baseRotation + windAngle * 0.15 * Math.min(windMag / 20, 1);
             }
 
             draw(ctx) {
