@@ -523,7 +523,7 @@
         // Song data - add your songs here
         const songs = [
             { title: "soul prelude", file: "music/soul-prelude.mp3" },
-            { title: "flores de eden ('you only blossom in two', 'consciousness')", file: "music/flores-de-eden.mp3" },
+            { title: "you only blossom in two / consciousness", file: "music/flores-de-eden.mp3" },
             { title: "now solve it recursively", file: "music/now-solve-it-recursively.mp3" },
             { title: "sunday ballad", file: "music/sunday-ballad.wav" },
             { title: "ponds", file: "music/ponds.wav" },
@@ -668,7 +668,7 @@
 
                 // Check for special song effects
                 const songTitle = songs[index].title.toLowerCase();
-                if (songTitle.includes('flores de eden')) {
+                if (songTitle.includes('you only blossom in two')) {
                     startFlowerAnimation();
                 } else if (songTitle === 'hyori' || songTitle === 'soul prelude') {
                     startVideoBackground();
