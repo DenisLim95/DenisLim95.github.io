@@ -95,6 +95,36 @@
             opacity: 0.6;
         }
 
+        /* Eye blink transition */
+        .eye-blink-top,
+        .eye-blink-bottom {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #000;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .eye-blink-top {
+            top: -50%;
+            transition: top 0.4s ease-in-out;
+        }
+
+        .eye-blink-bottom {
+            bottom: -50%;
+            transition: bottom 0.4s ease-in-out;
+        }
+
+        .eye-blink-top.closing {
+            top: 0;
+        }
+
+        .eye-blink-bottom.closing {
+            bottom: 0;
+        }
+
         /* Spotlight/vignette overlay */
         .spotlight {
             position: fixed;
@@ -443,6 +473,10 @@
     </video>
     <div class="spotlight" id="spotlight"></div>
 
+    <!-- Eye blink transition -->
+    <div class="eye-blink-top" id="eyeBlinkTop"></div>
+    <div class="eye-blink-bottom" id="eyeBlinkBottom"></div>
+
     <nav>
         <div class="nav-links">
             <a href="index.html">about</a>
@@ -588,44 +622,67 @@
             });
         }
 
+        // Eye blink transition elements
+        const eyeBlinkTop = document.getElementById('eyeBlinkTop');
+        const eyeBlinkBottom = document.getElementById('eyeBlinkBottom');
+
+        function eyeBlinkTransition(callback) {
+            // Close the eye
+            eyeBlinkTop.classList.add('closing');
+            eyeBlinkBottom.classList.add('closing');
+
+            // Wait for close animation, then run callback and open
+            setTimeout(() => {
+                callback();
+
+                // Open the eye after a brief pause
+                setTimeout(() => {
+                    eyeBlinkTop.classList.remove('closing');
+                    eyeBlinkBottom.classList.remove('closing');
+                }, 150);
+            }, 400);
+        }
+
         function openPlayer(index) {
-            // Stop current playback and reset
-            audioPlayer.pause();
-            audioPlayer.currentTime = 0;
-            isPlaying = false;
-            progressBar.style.width = '0%';
-            currentTimeEl.textContent = '0:00';
+            eyeBlinkTransition(() => {
+                // Stop current playback and reset
+                audioPlayer.pause();
+                audioPlayer.currentTime = 0;
+                isPlaying = false;
+                progressBar.style.width = '0%';
+                currentTimeEl.textContent = '0:00';
 
-            // Stop any special effects
-            stopFlowerAnimation();
-            stopVideoBackground();
+                // Stop any special effects
+                stopFlowerAnimation();
+                stopVideoBackground();
 
-            currentSongIndex = index;
-            loadSong(index);
-            player.classList.remove('hidden');
-            drawVisualizer();
+                currentSongIndex = index;
+                loadSong(index);
+                player.classList.remove('hidden');
+                drawVisualizer();
 
-            // Activate space blue background
-            document.getElementById('trippyBg').classList.add('playing');
-            document.getElementById('spotlight').classList.add('active');
-            document.body.classList.add('playing-mode');
+                // Activate space blue background
+                document.getElementById('trippyBg').classList.add('playing');
+                document.getElementById('spotlight').classList.add('active');
+                document.body.classList.add('playing-mode');
 
-            // Check for special song effects
-            const songTitle = songs[index].title.toLowerCase();
-            if (songTitle === 'flores de eden') {
-                startFlowerAnimation();
-            } else if (songTitle === 'hyori' || songTitle === 'soul prelude') {
-                startVideoBackground();
-            }
+                // Check for special song effects
+                const songTitle = songs[index].title.toLowerCase();
+                if (songTitle === 'flores de eden') {
+                    startFlowerAnimation();
+                } else if (songTitle === 'hyori' || songTitle === 'soul prelude') {
+                    startVideoBackground();
+                }
 
-            // Start playing the new song
-            initVisualizer();
-            if (audioContext && audioContext.state === 'suspended') {
-                audioContext.resume();
-            }
-            audioPlayer.play();
-            isPlaying = true;
-            updatePlayPauseBtn();
+                // Start playing the new song
+                initVisualizer();
+                if (audioContext && audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+                audioPlayer.play();
+                isPlaying = true;
+                updatePlayPauseBtn();
+            });
         }
 
         function loadSong(index) {
